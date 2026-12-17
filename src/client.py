@@ -9,6 +9,9 @@ import httpx
 
 ISO_8601_HINT = "ISO 8601 (YYYY-MM-DDTHH:MM:SS+HH:MM, e.g. 2026-06-22T15:00:00-04:00)"
 
+EPOCH_MS_MIN = 946684800000  # 2000-01-01T00:00:00Z
+EPOCH_MS_MAX = 4102444800000  # 2100-01-01T00:00:00Z
+
 
 COMMON_FIELDS: dict[str, set[str]] = {
     "session": {"id", "title", "agent", "model", "outcome", "time"},
@@ -50,6 +53,16 @@ def _denormalize_datetime(value: str) -> str:
     return value
 
 
+def _denormalize_timestamp(value: Any) -> Any:
+    """Convert epoch-millisecond numbers to ISO 8601 UTC strings."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and EPOCH_MS_MIN <= value < EPOCH_MS_MAX:
+        parsed = dt.datetime.fromtimestamp(value / 1000, tz=dt.timezone.utc)
+        return parsed.strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    return value
+
+
 def _denormalize_response(data: Any) -> Any:
     if isinstance(data, dict):
         return {k: _denormalize_response(v) for k, v in data.items()}
@@ -57,7 +70,7 @@ def _denormalize_response(data: Any) -> Any:
         return [_denormalize_response(item) for item in data]
     if isinstance(data, str):
         return _denormalize_datetime(data)
-    return data
+    return _denormalize_timestamp(data)
 
 
 class OpenCodeClient:
@@ -383,6 +396,7 @@ class OpenCodeClient:
         session_id: str,
         api_key: Optional[str] = None,
     ) -> Any:
-        return await self.delete(
+        response = await self.delete(
             f"/api/session/{quote(session_id, safe='')}", api_key
         )
+        return _denormalize_response(response)
