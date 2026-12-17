@@ -65,13 +65,13 @@ def get_user_token() -> Optional[str]:
 
 class ListSessionsParam(BaseModel):
     search: str = Field("", description="Case-insensitive session title filter.")
-    limit: int = Field(50, ge=1, le=200, description="Maximum sessions to return.")
+    limit: int = Field(10, ge=1, le=200, description="Maximum sessions to return.")
     order: Literal["asc", "desc"] = Field("desc", description="Session sort order.")
     cursor: str = Field("", description="Opaque pagination cursor.")
 
 
 class GetMessagesParam(BaseModel):
-    limit: int = Field(50, ge=1, le=200, description="Maximum messages to return.")
+    limit: int = Field(10, ge=1, le=200, description="Maximum messages to return.")
     order: Literal["asc", "desc"] = Field("desc", description="Message sort order.")
     cursor: str = Field("", description="Opaque pagination cursor.")
 
@@ -112,7 +112,7 @@ class ReplyPermissionParam(BaseModel):
 @mcp.tool(tags={"basic", "opencode"}, annotations=ToolAnnotations(title="List Sessions", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 async def list_sessions(
     search: str = "",
-    limit: int = 50,
+    limit: int = 10,
     order: str = "desc",
     cursor: str = "",
     include_all_fields: bool = False,
@@ -122,7 +122,7 @@ async def list_sessions(
 
     Args:
         search: Case-insensitive text matched against session titles.
-        limit: Maximum number of sessions to return. Defaults to 50.
+        limit: Maximum number of sessions to return. Defaults to 10.
         order: Sort order, either asc or desc. Defaults to desc.
         cursor: Opaque pagination cursor from a previous result.
         include_all_fields: Default False (common fields only). Set True for all fields.
@@ -183,7 +183,7 @@ async def get_session(
 @mcp.tool(tags={"basic", "opencode"}, annotations=ToolAnnotations(title="Get Session Messages", readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 async def get_session_messages(
     sessionID: str,
-    limit: int = 50,
+    limit: int = 10,
     order: str = "desc",
     cursor: str = "",
     include_all_fields: bool = False,
@@ -193,7 +193,7 @@ async def get_session_messages(
 
     Args:
         sessionID: The session ID.
-        limit: Maximum number of messages to return. Defaults to 50.
+        limit: Maximum number of messages to return. Defaults to 10.
         order: Sort order, either asc or desc. Defaults to desc.
         cursor: Opaque pagination cursor from a previous result.
         include_all_fields: Default False (common fields only). Set True for all fields.

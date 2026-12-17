@@ -11,7 +11,7 @@ ISO_8601_HINT = "ISO 8601 (YYYY-MM-DDTHH:MM:SS+HH:MM, e.g. 2026-06-22T15:00:00-0
 
 
 COMMON_FIELDS: dict[str, set[str]] = {
-    "session": {"id", "title", "agent", "outcome", "time"},
+    "session": {"id", "title", "agent", "model", "outcome", "time"},
     "active_session": {"type"},
     "message": {"id", "type", "text", "content", "finish"},
     "permission": {"id", "sessionID", "action", "resources"},
@@ -123,7 +123,7 @@ class OpenCodeClient:
         api_key: Optional[str] = None,
         include_all_fields: bool = False,
         search: str = "",
-        limit: int = 50,
+        limit: int = 10,
         order: str = "desc",
         cursor: str = "",
     ) -> dict[str, Any]:
@@ -184,7 +184,7 @@ class OpenCodeClient:
         session_id: str,
         api_key: Optional[str] = None,
         include_all_fields: bool = False,
-        limit: int = 50,
+        limit: int = 10,
         order: str = "desc",
         cursor: str = "",
         message_type: str = "",
